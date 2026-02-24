@@ -9,7 +9,7 @@ Mac上でURLを選択して右クリックメニューからQRコードを生成
 インストールスクリプトを実行するだけで完了します：
 
 ```bash
-cd "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化"
+cd "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成"
 ./install.sh
 ```
 
@@ -36,7 +36,7 @@ cd "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化"
    - **"入力の引き渡し方法："** → **"引数として"**
    - スクリプト内容：
    ```bash
-   "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化/venv/bin/python3" "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化/generate_qr_to_clipboard.py" "$1"
+   "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成/venv/bin/python3" "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成/generate_qr_to_clipboard.py" "$1"
    ```
    
    注: 仮想環境内のpython3を使用しています
@@ -56,7 +56,7 @@ cd "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化"
 コマンドラインで動作確認：
 
 ```bash
-cd "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化"
+cd "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成"
 ./venv/bin/python3 generate_qr_to_clipboard.py "https://www.google.com"
 ```
 
@@ -64,28 +64,76 @@ cd "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化"
 
 ## トラブルシューティング
 
+### ⚠️ エラー: "attempt to insert nil object from objects[0]"
+
+このエラーは、Automatorで**テキストが正しく渡されていない**ことが原因です。
+
+**必ずチェックすべきポイント（重要！）：**
+
+1. **Automatorウィンドウの最上部の設定**：
+   ```
+   ワークフローが受け取る現在の項目: テキスト
+   検索対象: 任意のアプリケーション
+   ```
+   ※この設定がないと、選択したテキストがシェルスクリプトに渡されません！
+
+2. **「シェルスクリプトを実行」アクションの設定**：
+   ```
+   シェル: /bin/zsh
+   入力の引き渡し方法: 引数として
+   ```
+
+3. **スクリプトは正確にこう書く**（パスにスペースがあるので注意！）：
+   ```bash
+   "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成/venv/bin/python3" "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成/generate_qr_to_clipboard.py" "$1"
+   ```
+   ※パス全体を `"` で囲むのを忘れずに！
+
+4. **テスト方法**：
+   - Automator内で、右上の「実行」ボタンを押す
+   - 「このワークフローをテストします」というダイアログが出たら、テキスト欄に `https://www.google.com` と入力
+   - 実行してエラーが出ないか確認
+
+5. **それでもエラーが出る場合**：
+   
+   **デバッグスクリプトを使用：**
+   
+   Automatorの「シェルスクリプトを実行」アクションに、以下のスクリプトを入れてテストしてください：
+   ```bash
+   "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成/test_automator_debug.sh"
+   ```
+   
+   実行後、デスクトップに `automator_debug.txt` というファイルが作成されます。
+   このファイルを開いて、引数が正しく渡されているか確認してください。
+   
+   **または、以下のシンプルなスクリプトでテスト：**
+   ```bash
+   echo "受け取ったテキスト: $1"
+   ```
+   これで「受け取ったテキスト: (選択したURL)」と表示されれば、Automatorの設定は正しいです。
+
 ### Automatorでエラーが出る場合
 
 1. **仮想環境のpython3パスを確認**：
    ```bash
-   ls -la "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化/venv/bin/python3"
+   ls -la "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成/venv/bin/python3"
    ```
 
 2. **スクリプトのパスを確認**：
    ```bash
-   ls -la "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化/generate_qr_to_clipboard.py"
+   ls -la "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成/generate_qr_to_clipboard.py"
    ```
 
 3. **手動でテスト**：
    ```bash
-   cd "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化"
+   cd "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成"
    ./venv/bin/python3 generate_qr_to_clipboard.py "https://example.com"
    ```
 
 ### ライブラリがインストールされているか確認
 
 ```bash
-cd "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化"
+cd "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成"
 ./venv/bin/python3 -c "import qrcode; print('OK')"
 ./venv/bin/python3 -c "import PIL; print('OK')"
 ```
@@ -93,7 +141,7 @@ cd "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化"
 ### 仮想環境を再作成する場合
 
 ```bash
-cd "/Users/Yukis_MacBook/Documents/Cursor/フォーム作成自動化"
+cd "/Users/Yukis_MacBook/Documents/Cursor/QRコード作成"
 rm -rf venv
 ./install.sh
 ```
